@@ -45,3 +45,27 @@ Two later repositories apply this ladder with mutation checks in their test runn
 [infra-aware-agent](https://github.com/AAAA-Coalition/infra-aware-agent). Before publication one
 mutation reported "NOT caught": a witness compared the output with the very constant it guarded,
 so it moved with the defect. A witness that reads the value it guards is green by construction.
+
+<!-- aaaa-os:bloc lecons -->
+## Engineering lessons in prose (28/11/2026)
+
+[08_ENGINEERING_LESSONS.md](08_ENGINEERING_LESSONS.md) sets out 47 engineering lessons in seven
+themes: an instrument that lies, ran is not delivered, checks that pass by construction, alarms
+nobody hears, names twins and copies, absence and verdicts are claims, and what to do before the
+first step. Each lesson gives a dated, anonymised incident, the rule it produced and the check that
+proves the rule. The document extends the seven patterns in
+[01_VERIFIED_FAILURE_PATTERNS.md](01_VERIFIED_FAILURE_PATTERNS.md) and links back to them rather
+than repeating them.
+
+**Prior art and delta.** The Google SRE book already covers symptom-based monitoring and alerts
+that a human must actually receive
+([Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/)),
+as well as blameless incident write-ups
+([Postmortem Culture](https://sre.google/sre-book/postmortem-culture/)). The delta here is the
+source of failure. These lessons come from an LLM-agent operating cycle in which the agent's own
+instruments and claims caused most of the failures: probes written the same day and trusted
+because they returned a number, exit codes and heartbeats read as delivery, green tests that never
+reached the code they guarded, and "does not exist" written after one search in one place. Most
+fixes have the same shape: a planted case must turn the check red, and the verdict states its
+scope.
+<!-- /aaaa-os:bloc lecons -->
