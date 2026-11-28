@@ -69,3 +69,21 @@ reached the code they guarded, and "does not exist" written after one search in 
 fixes have the same shape: a planted case must turn the check red, and the verdict states its
 scope.
 <!-- /aaaa-os:bloc lecons -->
+
+<!-- aaaa-os:bloc fiabilite-agents -->
+## Agent reliability rules and the weekly reliability review (28/11/2026)
+
+[09_AGENT_RELIABILITY_RULES.md](09_AGENT_RELIABILITY_RULES.md) gives nine rules for an AI agent
+session, each with the anonymised failure that produced it. The main one is a **weekly reliability
+review**: every week, and after any interruption longer than 24 hours, the session goes back over
+what it promised, what it reported as done or deployed, and what is supposed to keep running,
+checks each line by a measurement rather than a status light, and turns each failure into a dated
+repair step with one owner. Paste the file into your own session to adopt it.
+
+**Prior art and delta.** Blameless follow-up with owned, dated action items is the core of
+[Postmortem Culture](https://sre.google/sre-book/postmortem-culture/), and the cost of recurring
+manual checking is discussed in [Eliminating Toil](https://sre.google/workbook/eliminating-toil/).
+The delta here is the subject of the review: the agent's own promises and "done" claims, re-measured
+on a fixed weekly schedule and after every interruption, because in our operating cycle most
+failures came from the agent's claims, not from the systems it ran.
+<!-- /aaaa-os:bloc fiabilite-agents -->
