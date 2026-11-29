@@ -1,8 +1,9 @@
 # Agent reliability rules for partner sessions
 
-Version 1, 28 November 2026. For the Claude (or other AI agent) session that works for your
-organisation. These are shared rules, offered for adoption, not imposed: your session keeps its own
-way of working. Each rule comes from a real failure in our own agent sessions, anonymised.
+Version 2, 29 November 2026 (rules 10 to 14 added; version 1: 28 November). For the Claude (or
+other AI agent) session that works for your organisation. These are shared rules, offered for
+adoption, not imposed: your session keeps its own way of working. Each rule comes
+from a real failure in our own agent sessions, anonymised.
 
 Paste this file into your session, or tell it: "Read 09_AGENT_RELIABILITY_RULES.md in the
 evidence-before-automation repository and adopt these rules."
@@ -87,3 +88,51 @@ A check is trusted only after it has been seen to fail on a real bad case and to
 one.
 
 *Why:* in one audit, 15 of 17 planted defects passed our own checks as green.
+
+## 10. After an interruption, resume every stopped agent first
+
+When a session comes back from a limit, a restart or an outage, its first action is to resume each
+background agent or job that was stopped, with one instruction: "check first what was already sent
+or published (no duplicate), then finish; short report". Then tell the coordinator in one line.
+
+*Why:* after one interruption, eleven agents stayed stopped until a person had to write twice
+"resume all the interrupted agents".
+
+## 11. A check that could not measure says so
+
+A probe has three answers, not two: GREEN (measured and good), RED (measured and bad), and NOT
+MEASURED (it could not measure: a quota or a spending cap was hit, the answer came from a fallback, the
+source was unreachable). NOT MEASURED is never shown as GREEN, and it keeps the previous value instead
+of overwriting it. A file check also has a minimum size: a fresh but empty or truncated file is RED.
+
+*Why:* a model probe reported OK while every real call was served by a free fallback, because the
+paid account was empty; and a backup probe was green on a 6 MB side file while the real 1 GB dump was
+missing.
+
+## 12. Every register that something reads has an owner and a freshness probe
+
+A file read by a hook, a probe or a session ("the list of requests", "the promises", "the reminders")
+has a named owner, is fed automatically when possible, has a freshness probe on a server timer, and
+shows the age of each line it serves. Only list a register whose rhythm you know.
+
+*Why:* a request register froze for 21 days; a hook kept serving its old lines and nobody noticed.
+
+## 13. A screen that says "recorded" is not a proof
+
+After a form, a sending or a deployment, read the result back where it is stored (the database row,
+the archived copy, the file on the server, the checksum) before saying it worked. Read the copy that
+runs or that the person opens, not your own source.
+
+*Why:* in one afternoon the same web form was reported broken ("recorded" but nothing found) and then
+working; only reading the database row settled it.
+
+## 14. Secrets never reach a log or a world-readable file
+
+Turn shell tracing off (`set +x`) before reading a file of secrets, logs are readable by their service
+and administrators only (mode 640), configuration files holding keys are mode 600, and a service open
+to the Internet runs under its own unprivileged account, never under an administrator account.
+Details in `TUTORIAL_SERVER_SECRETS_HYGIENE.md` (cross-session-cooperation-protocol,
+`partner-onboarding/docs/tutorials/`).
+
+*Why:* one run with shell tracing wrote every key of an environment file into a log; and a public web
+application ran under an account with full administrator rights.

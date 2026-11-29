@@ -71,10 +71,11 @@ scope.
 <!-- /aaaa-os:bloc lecons -->
 
 <!-- aaaa-os:bloc fiabilite-agents -->
-## Agent reliability rules and the weekly reliability review (28/11/2026)
+## Agent reliability rules and the weekly reliability review (28/11/2026, version 2 on 29/11/2026)
 
-[09_AGENT_RELIABILITY_RULES.md](09_AGENT_RELIABILITY_RULES.md) gives nine rules for an AI agent
-session, each with the anonymised failure that produced it. The main one is a **weekly reliability
+[09_AGENT_RELIABILITY_RULES.md](09_AGENT_RELIABILITY_RULES.md) gives fourteen rules for an AI agent
+session (rules 10 to 14 added on 29/11: resume stopped agents, NOT MEASURED instead of a false green,
+freshness probes on registers, read results back, secrets out of logs), each with the anonymised failure that produced it. The main one is a **weekly reliability
 review**: every week, and after any interruption longer than 24 hours, the session goes back over
 what it promised, what it reported as done or deployed, and what is supposed to keep running,
 checks each line by a measurement rather than a status light, and turns each failure into a dated
