@@ -60,7 +60,11 @@ of mistakes need three different answers:
   morning a sibling session wrote the rule as a skill AND as a trigger in the stop hook: when no
   plan step, request or promise is left, the stop is refused once with "offer help or take a team
   task", at most once every two hours. Witness: first stop refused (code 2, the rule cited),
-  second stop allowed (code 0), no regression on the other checks. The kit carries it in
+  second stop allowed (code 0), no regression on the other checks. The owner added the same
+  day: if nobody needs help and no team task is free, re-take the past week and check it (the
+  weekly reliability review); an agent with nothing to produce always has something to verify.
+  The order is (1) help the team, (2) take a team task that is not blocked, (3) re-take and
+  check the week. The kit carries it in
   `hooks/avant_de_conclure.py` (`cooperation_heures`, 0 to switch it off).
 - **The mentor caught by its own guards.** While this kit was being written, the mentor's
   heredoc guard refused its first attempt to write Python code through a shell heredoc (escaped

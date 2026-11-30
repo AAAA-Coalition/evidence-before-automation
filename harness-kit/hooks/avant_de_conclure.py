@@ -17,7 +17,10 @@ MISTAKES IT PREVENTS (origins anonymised, all from one session's real days)
      could have done or delegated.
   6. Idleness (team rule, 30/11/2026): when nothing is left -- no open plan
      step, no overdue promise -- a team member does not just stop: it offers
-     help to the team or takes a team task that is not blocked. Reminded at
+     help to the team or takes a team task that is not blocked; if nobody needs
+     help and no team task is free, it re-takes the past week and checks it (the
+     weekly reliability review): an agent with nothing to produce always has
+     something to verify. Addendum of the owner, 30/11/2026. Reminded at
      most once every `cooperation_heures` hours (default 2; 0 disables).
 
 WHAT IT DOES
@@ -174,8 +177,9 @@ def decider(c, charge):
             commun.ecrire_etat(e, time.time())
             equipe = c.get("equipe") or "the other members of your team"
             return 2, ("NOTHING LEFT IN YOUR PLAN, NO OVERDUE PROMISE. In a team, idleness is not neutral.\n"
-                       "  Before handing back: offer ONE concrete help to %s, or take a team task that is not\n"
-                       "  blocked; failing that, document today's fix for the others. Never invent busy work,\n"
+                       "  Before handing back, in this order: (1) offer ONE concrete help to %s; (2) take a team\n"
+                       "  task that is not blocked; (3) failing that, re-take the past week and check it (weekly\n"
+                       "  reliability review: re-measure what was said done, deployed or promised). Never invent busy work,\n"
                        "  never impose on another's scope. This reminder comes back at most every %g h." % (equipe, heures))
     return 0, ""
 
@@ -219,6 +223,8 @@ def temoin():
               run("I pushed 4b30da4850 to conv-partner-session-001.", cfg={"jargon": True})[0] == 2))
     r.append(("silent: jargon check off by default", run("I pushed 4b30da4850 to conv-partner-session-001.")[0] == 0))
     r.append(("speaks: idle, team reminder", "idleness" in run("Here is the answer.", cfg={"cooperation_heures": 2})[1]))
+    r.append(("speaks: idle reminder cites the weekly review",
+              "weekly" in run("Here is the answer.", cfg={"cooperation_heures": 2})[1]))
     r.append(("silent: idle reminder disabled (0)", run("Here is the answer.", cfg={"cooperation_heures": 0})[0] == 0))
     return commun.temoin_rapport("avant_de_conclure", r)
 
