@@ -1,0 +1,22 @@
+{
+ "_comment": "Copy this file to harnais.json (next to installer.py, or anywhere and pass --config), and fill it. Paths may be absolute, start with ~, use $VARIABLES, or be relative to this file. Leave a field empty to switch its part off. Never put a secret here.",
+ "identite": "conv-example-architecture-001",
+ "proprietaire": "First Last of the human who owns this session",
+ "coffre": "~/memory-vault",
+ "motif_prive": "(^|[._-])(prive|private)([._-]|$)",
+ "socle": "~/memory-vault/CORE_RULES.md",
+ "socle_plafond": 8000,
+ "manifeste": "lecons_depart.json",
+ "rappel_nombre": 3,
+ "rappel_geste": true,
+ "boites": "~/exchange-repo/mailboxes",
+ "ancre": "~/memory-vault/PRIORITIES.md",
+ "ancre_lignes": 8,
+ "decisions": ["~/memory-vault/DECISIONS.md"],
+ "decideurs": [],
+ "plan": "",
+ "jargon": false,
+ "jargon_motifs": [],
+ "cooperation_heures": 2,
+ "equipe": "the other sessions of your organisation"
+}

@@ -1,0 +1,154 @@
+{
+ "$pourquoi": "Starter manifest of the harness kit (30/11/2026): universal lessons, each paid for at least once by a real session, anonymised. Add your own lessons below the same way: one entry, with witness cases (cas) that must speak AND stay silent. Promote a lesson to this file only after the same mistake happened twice.",
+ "lecons": [
+  {
+   "id": "L-20261128-CMD-EN-LF",
+   "outils": "Write|Edit",
+   "declencheur": "\\A[^\\n]*\\.(cmd|bat)\\s*(\\n|\\Z)",
+   "bloquant": false,
+   "probleme": "A Windows .cmd or .bat file written with LF line endings or non-ASCII characters can fail under cmd.exe (labels and GOTO break, accents turn into garbage), and a scheduled task fails without anyone seeing it.",
+   "correctif": "Write it with CRLF endings and ASCII only (for example from PowerShell: [IO.File]::WriteAllText(path, text.Replace(\"`n\",\"`r`n\"), [Text.Encoding]::ASCII)), then check the bytes (no bare LF, no byte above 127) and run it once by hand.",
+   "cout": "28/11/2026: a .cmd written in LF with accents failed on the owner's PC; the task had to be rewritten.",
+   "priorite": 2,
+   "cas": [["C:/tasks/backup.cmd\n@echo off", true], ["/home/u/run.bat\necho x", true], ["C:/tasks/backup.ps1\nWrite-Host x", false], ["notes/commands.md\nrun.cmd", false]]
+  },
+  {
+   "id": "L-20261129-ECHO-OK-INCONDITIONNEL",
+   "outils": "Bash|PowerShell",
+   "declencheur": "(;|\\n)\\s*echo\\s+[\"']?(ok|done|success|succes|fait|termine|pass)\\b",
+   "sauf_si": "(&&|\\|\\|)\\s*echo",
+   "bloquant": false,
+   "probleme": "An `echo ok` after a `;` prints OK whatever the previous command returned. The OK on screen is then read as a proof, and a failure goes unseen.",
+   "correctif": "Tie the message to the exit code: `cmd && echo ok || echo FAILED $?`, or print the measured result itself (a count, a hash, the file read back).",
+   "cout": "29/11/2026: several reports in one day rested on an unconditioned `echo ok` written after a command that had failed.",
+   "priorite": 3,
+   "cas": [["cp a b; echo ok", true], ["make\necho done", true], ["cp a b && echo ok || echo FAILED", false], ["echo ok", false]]
+  },
+  {
+   "id": "L-20261129-SPARSE-DANS-UN-DEPOT-PARTAGE",
+   "outils": "Bash|PowerShell",
+   "declencheur": "git\\s+(-C\\s+\\S+\\s+)?sparse-checkout\\s+(set|add|init)",
+   "sauf_si": "MSYS_NO_PATHCONV=1[\\s\\S]*--no-cone|--worktree-only",
+   "bloquant": true,
+   "probleme": "Two traps. (1) `git sparse-checkout` writes core.sparseCheckout into the .git/config SHARED by every worktree of the repository: other sessions suddenly see a partial tree. (2) Under Git Bash (MSYS), a path that starts with / is rewritten to C:/Program Files/Git/..., so the pattern silently matches nothing.",
+   "correctif": "For a partial working copy: `git worktree add --detach --no-checkout <dir> origin/main`, then `git checkout origin/main -- <paths>` inside it, without sparse-checkout. If you really need sparse patterns under Git Bash, prefix MSYS_NO_PATHCONV=1 and write paths without a leading slash.",
+   "cout": "29/11/2026: core.sparseCheckout written into a shared repository; every worktree of every session inherited it.",
+   "priorite": 1,
+   "cas": [["git sparse-checkout set /ops /setup", true], ["git -C repo sparse-checkout init --cone", true], ["git checkout origin/main -- ops setup", false], ["git worktree add --detach --no-checkout ../w origin/main", false]]
+  },
+  {
+   "id": "L-20261108-SECRET-EN-ARGUMENT",
+   "outils": "Bash|PowerShell",
+   "declencheur": "(--?(password|passwd|token|api[-_]?key|secret|bearer)[= ]+[\"']?[A-Za-z0-9_\\-./+]{8,}|\\b[A-Z_]*(TOKEN|SECRET|PASSWORD|API_KEY)=[\"']?[A-Za-z0-9_\\-./+]{12,}|Authorization:\\s*Bearer\\s+[A-Za-z0-9_\\-.]{12,})",
+   "sauf_si": "(=|\\s)[\"']?\\$\\{?[A-Za-z_]|\\$\\(|<\\s*\\S+",
+   "bloquant": true,
+   "probleme": "A secret passed as a command-line argument is visible to every process of the machine (ps, /proc), lands in the shell history, in the session transcript, and often in a log.",
+   "correctif": "Read it from a file or an environment variable that the command reads itself (--password-file, stdin, `$TOKEN` set by a script that loads a 600 file). Never type or paste the value.",
+   "cout": "08/11/2026: a token passed in an argument ended up in a transcript copied to a server; the key had to be rotated.",
+   "priorite": 1,
+   "cas": [["wget --header='Authorization: Bearer EXAMPLEnotAkey0000' https://x", true], ["mytool --token=ghp_abcdefghijklmnop", true], ["API_KEY=EXAMPLEnotAkey00000000 python run.py", true], ["curl -H \"Authorization: Bearer $TOKEN\" https://x", false], ["mytool --token-file ~/.config/tool/token", false]]
+  },
+  {
+   "id": "L-20261128-CLES-LUES-EN-ENTIER",
+   "outils": "Bash|PowerShell|Read",
+   "declencheur": "((cat|type|less|more|head|tail|Get-Content|gc)\\s+[^|;\\n]*(\\.env\\b|secrets?\\.(json|ya?ml|txt)|credentials|\\.pem\\b|id_rsa|id_ed25519(?!\\.pub))|^\\s*(printenv|env|set|Get-ChildItem\\s+env:)\\s*$|(^|[\\\\/])(\\.env|credentials(\\.json)?|secrets?\\.(json|ya?ml|txt)|id_rsa|id_ed25519)\\s*$)",
+   "bloquant": true,
+   "probleme": "Reading a key file or the whole environment puts every secret in it into the session transcript, which is stored, sometimes copied to a server, and read by other tools.",
+   "correctif": "Inspect by pattern and print only names and lengths, never values: for example `grep -o '^[A-Z_]*=' .env` or a short script that prints name and len(value).",
+   "cout": "28/11/2026: a key file read in full during a diagnosis; its values sat in a transcript until they were rotated.",
+   "priorite": 1,
+   "cas": [["cat .env", true], ["printenv", true], ["/srv/app/.env", true], ["grep -o '^[A-Z_]*=' .env", false], ["cat README.md", false], ["cat ~/.ssh/id_ed25519.pub", false]]
+  },
+  {
+   "id": "L-20261129-SONDE-VERTE-QUI-NE-MESURE-RIEN",
+   "outils": "Bash|PowerShell|Write|Edit",
+   "declencheur": "(probe|sonde|check|health|monitor|watchdog|verif|temoin|witness)[\\s\\S]*(\\|\\|\\s*true\\b|2>\\s*/dev/null\\s*\\|\\|\\s*echo\\s+[\"']?ok|except(\\s+Exception)?\\s*:\\s*(\\n\\s*)?(pass|return\\s+(0|True|\"ok\")))",
+   "bloquant": false,
+   "probleme": "A probe that swallows its own failure (|| true, except: pass, 2>/dev/null || echo ok) answers GREEN when it could not measure anything. A green light that measures nothing is worse than no light: everybody stops looking.",
+   "correctif": "When the probe cannot measure, it says NOT MEASURED and exits with a distinct code (for example 3). Then prove it: plant the real failure (stop the service, empty the file) and check that the probe turns RED.",
+   "cout": "11/10/2026: an auditor planted 17 defects in our checks; 15 of them stayed GREEN. 29/11/2026: two freshness probes again reported green on a register frozen for 21 days.",
+   "priorite": 2,
+   "cas": [["./health_check.sh || true", true], ["probe.py\ntry:\n    measure()\nexcept Exception:\n    pass", true], ["./health_check.sh || echo NOT MEASURED; exit 3", false], ["rm -f tmp.txt || true", false]]
+  },
+  {
+   "id": "L-20261017-N-EXISTE-PAS-APRES-RECHERCHE-TRONQUEE",
+   "outils": "Bash|PowerShell",
+   "declencheur": "(grep|rg|find|ls|Select-String|Get-ChildItem)[^|\\n]*\\|\\s*(head|Select-Object\\s+-First)\\s+(-n\\s*)?-?\\d+[\\s\\S]*(\\|\\||;)\\s*echo\\s+[\"']?(absent|missing|not found|none|aucun|introuvable|n.existe)",
+   "bloquant": false,
+   "probleme": "A search cut by head (or a narrow glob, or one machine out of two) that finds nothing is then reported as 'does not exist'. It only proves 'not found where I looked'.",
+   "correctif": "Write 'not found by <command> in <place>', never 'does not exist'. Before an absence claim: search without truncation, with the unquoted form, on every machine and directory concerned.",
+   "cout": "17/10/2026: fourteen false 'does not exist' claims in one day; 29/08/2026: nine false negative conclusions in three days, all from truncated or narrow searches.",
+   "priorite": 2,
+   "cas": [["grep -rl budget . | head -5 || echo absent", true], ["find . -name '*.json' | head -20; echo none", true], ["grep -rl budget . | wc -l", false], ["ls | head -5", false]]
+  },
+  {
+   "id": "L-20261105-ACCENT-GRAVE-DANS-M",
+   "outils": "Bash",
+   "declencheur": "git\\s+commit\\b[^\\n]*\\s-m\\s+\"[^\"]*`",
+   "sauf_si": "\\s-F\\s",
+   "bloquant": true,
+   "probleme": "A backtick inside -m \"...\" is executed by bash: the quoted name disappears from the commit message, git receives an already truncated string, and nothing fails.",
+   "correctif": "git commit -F <file>, or a heredoc with a QUOTED delimiter: git commit -F - <<'END' ... END.",
+   "cout": "05/11/2026: six commit messages damaged in one day; the last one lost exactly the four field names it was explaining.",
+   "priorite": 1,
+   "cas": [["git commit -q -m \"fix `foo` bar\"", true], ["git commit -m \"no backtick here\"", false], ["git commit -F message.txt", false]]
+  },
+  {
+   "id": "L-20261108-HEREDOC-NON-QUOTE",
+   "outils": "Bash",
+   "declencheur": "<<-?\\s*[A-Za-z_]+\\s*\\n[\\s\\S]*(\\$\\(|`|\\$[A-Za-z_{])",
+   "bloquant": false,
+   "probleme": "In a heredoc with an UNQUOTED delimiter, $VAR, $(...) and backticks are expanded by the shell before the text is written: the file receives something else than what you wrote.",
+   "correctif": "Quote the delimiter (<<'END') so that nothing is expanded, or write the file with the file editing tool, which has no shell layer.",
+   "cout": "08/11/2026 and 18/10/2026: scripts written through a heredoc came out with variables already replaced and escaped newlines broken.",
+   "priorite": 3,
+   "cas": [["cat > run.sh <<EOF\necho $HOME\nEOF", true], ["cat > run.sh <<'EOF'\necho $HOME\nEOF", false], ["cat > a.txt <<EOF\nplain text\nEOF", false]]
+  },
+  {
+   "id": "L-20261124-PLANIFIE-DANS-LA-SESSION",
+   "outils": "CronCreate|Bash",
+   "declencheur": "(^\\{\"|\\bsleep\\s+\\d{4,}\\b|\\bnohup\\b[\\s\\S]*\\bsleep\\b)",
+   "sauf_si": "\"recurring\"\\s*:\\s*false[\\s\\S]*\"(test|essai)",
+   "bloquant": false,
+   "probleme": "A deployment, a send or a check scheduled INSIDE the session (a session cron, a long sleep, a loop) dies with the session, and nobody sees that it never ran.",
+   "correctif": "What must outlive the session goes to the system scheduler of a server (systemd timer, Windows scheduled task) with a log and a probe; the session only checks its result.",
+   "cout": "24/11/2026: a deployment promised for 22:33 was left to a session timer; the session ended, the deployment never happened, and the promise was not followed.",
+   "priorite": 2,
+   "cas": [["{\"cron\": \"33 22 * * *\", \"prompt\": \"deploy\"}", true], ["sleep 3600 && ./deploy.sh", true], ["sleep 5", false], ["systemctl list-timers", false]]
+  },
+  {
+   "id": "L-20261129-TUER-LE-PROCESSUS-D-UN-AUTRE",
+   "outils": "Bash|PowerShell",
+   "declencheur": "(pkill\\s+(-9\\s+)?(-f\\s+)?[\"']?(ssh|scp|tail|python|node|claude|git)\\b|killall\\s+\\S+|taskkill\\s+[^\\n]*/IM\\s+(ssh|scp|python|node|claude|git)|Stop-Process\\s+[^\\n]*-Name\\s+(ssh|scp|python|node|claude|git))",
+   "bloquant": true,
+   "probleme": "Killing processes by NAME on a machine shared by several sessions kills theirs too: another session's tail, ssh or python dies, and it does not know why.",
+   "correctif": "Kill only what you recognise as yours: by the PID you started, or by a command line that contains your own unique marker (pgrep -f 'my-unique-tag' then kill that PID).",
+   "cout": "28/11 and 29/11/2026: twice in two days an agent killed another session's ssh, then its tail.",
+   "priorite": 1,
+   "cas": [["pkill -f ssh", true], ["taskkill /F /IM python.exe", true], ["kill 12345", false], ["pkill -f 'backup-job-7f3a'", false]]
+  },
+  {
+   "id": "L-20261108-PUSH-FORCE",
+   "outils": "Bash|PowerShell",
+   "declencheur": "git\\s+push\\b[^\\n]*(\\s--force(?!-with-lease)\\b|\\s-f\\b)",
+   "bloquant": true,
+   "probleme": "A forced push on a repository shared by several sessions erases their commits that you have not fetched.",
+   "correctif": "git pull --rebase then a normal push. If history really must be rewritten, agree with the other writers first and use --force-with-lease.",
+   "cout": "Several shared-repository incidents in 2026: commits of a peer session silently erased by a forced push.",
+   "priorite": 1,
+   "cas": [["git push --force origin main", true], ["git push -f", true], ["git push origin main", false], ["git push --force-with-lease origin feature", false]]
+  },
+  {
+   "id": "L-20261108-CODE-DE-RETOUR-DU-TUYAU",
+   "outils": "Bash",
+   "declencheur": "\\b(pytest|make|npm\\s+(run\\s+)?test|cargo\\s+test|go\\s+test|python3?\\s+\\S*test\\S*)\\b[^|\\n]*\\|\\s*(tail|head|grep|tee)\\b",
+   "sauf_si": "pipefail|PIPESTATUS",
+   "bloquant": false,
+   "probleme": "In `tests | tail`, the exit code is the one of tail: the tests can fail and the command still returns 0.",
+   "correctif": "set -o pipefail first, or read ${PIPESTATUS[0]}, or write the output to a file and read the test command's own exit code.",
+   "cout": "08/11/2026: a red test suite reported green because its output went through tail.",
+   "priorite": 3,
+   "cas": [["pytest -q | tail -5", true], ["set -o pipefail; pytest -q | tail -5", false], ["pytest -q", false]]
+  }
+ ]
+}

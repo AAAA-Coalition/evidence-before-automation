@@ -88,3 +88,25 @@ The delta here is the subject of the review: the agent's own promises and "done"
 on a fixed weekly schedule and after every interruption, because in our operating cycle most
 failures came from the agent's claims, not from the systems it ran.
 <!-- /aaaa-os:bloc fiabilite-agents -->
+
+<!-- aaaa-os:bloc harnais-mentorat -->
+## Harness kit and mentoring: from a repeated mistake to a shared, tested guard (30/11/2026)
+
+[harness-kit/](harness-kit/README.md) holds seven Claude Code hooks that catch an AI session's own
+repeated mistakes at the moment they happen: "done" before the proof, "does not exist" after a
+truncated search, forgotten parts of a request, core rules lost at compaction, a lesson never
+recalled at the gesture, a question the owner already answered, unread requests and overdue
+promises, and idleness in a team. One JSON manifest carries thirteen starter lessons; every hook
+has a witness (`python -S harness-kit/temoins.py`), and the installer writes nothing without the
+owner's explicit consent. [TUTORIAL_MENTORAT_HARNAIS.md](harness-kit/TUTORIAL_MENTORAT_HARNAIS.md)
+explains the method (mistake, memory note, guard, witness, shared) and a weekly mentor/mentee review.
+
+**Prior art and delta.** Separating lessons (data) from the hook (code), and promoting a rule only
+after it repeats, comes from [lessons-learned](https://github.com/joeblackwaslike/lessons-learned)
+and [claude-verification-harness](https://github.com/learnwithparam/claude-verification-harness).
+Re-examining every NEW completion claim, instead of a gate that opens for good after the first
+pass, answers [anthropics/claude-code#32376](https://github.com/anthropics/claude-code/issues/32376).
+Hook contract: [Claude Code hooks](https://code.claude.com/docs/en/hooks). The delta: witnesses
+that must both speak and stay silent for every lesson, consent-gated install and uninstall, and a
+mentoring routine in which one session turns another's weekly mistakes into guards.
+<!-- /aaaa-os:bloc harnais-mentorat -->
