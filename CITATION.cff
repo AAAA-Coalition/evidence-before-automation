@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using the metadata from this file."
+type: software
+title: "Evidence Before Automation: an evidence discipline for AI-agent systems"
+abstract: "Evidence discipline for AI-agent systems: an evidence ladder, canaries and counterexamples, and seven verified failure patterns from our own operating cycle. A control is worth nothing until it has been seen to fail. Roadmap items are stated as roadmap, never as implemented. Code and structured artefacts under the MIT License; prose documents under CC BY 4.0 (see LICENSE and LICENSE-CONTENT)."
+authors:
+  - name: "AAAA Coalition"
+repository-code: "https://github.com/AAAA-Coalition/evidence-before-automation"
+url: "https://github.com/AAAA-Coalition/evidence-before-automation"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - "agent-reliability"
+  - "agent-reliability-engineering"
+  - "ai-agents"
+  - "audit-trail"
+  - "canary-testing"
+  - "claude-code"
+  - "evidence-based"
+  - "failure-analysis"
+  - "fault-injection"
+  - "llm-ops"
+  - "mcp"
+  - "mutation-testing"
+  - "observability"
+  - "software-quality"
+  - "testing"
+  - "verification"
