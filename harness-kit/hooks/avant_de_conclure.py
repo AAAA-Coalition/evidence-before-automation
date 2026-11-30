@@ -220,8 +220,8 @@ def temoin():
     r.append(("speaks: open plan step", "send the report" in run("Here it is.", cfg={"plan": os.path.join(d, "plan.md")})[1]))
     r.append(("speaks: 4-part request", run("Here it is.", user="1. read a\n2. write b\n3. send c\n4. file d")[0] == 2))
     r.append(("speaks: jargon in a message to the owner",
-              run("I pushed 4b30da4850 to conv-partner-session-001.", cfg={"jargon": True})[0] == 2))
-    r.append(("silent: jargon check off by default", run("I pushed 4b30da4850 to conv-partner-session-001.")[0] == 0))
+              run("I pushed 0123abcd45 to conv-example-session-001.", cfg={"jargon": True})[0] == 2))
+    r.append(("silent: jargon check off by default", run("I pushed 0123abcd45 to conv-example-session-001.")[0] == 0))
     r.append(("speaks: idle, team reminder", "idleness" in run("Here is the answer.", cfg={"cooperation_heures": 2})[1]))
     r.append(("speaks: idle reminder cites the weekly review",
               "weekly" in run("Here is the answer.", cfg={"cooperation_heures": 2})[1]))
